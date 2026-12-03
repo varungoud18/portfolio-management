@@ -11,10 +11,12 @@ Without Docker (Python 3.11+):
     pip install -r requirements-dev.txt
     python -m pytest -q
     PYTHONPATH=src python -m apms --seed 42      # PowerShell: $env:PYTHONPATH="src"
+    PYTHONPATH=src python -m apms --no-signal    # comparison without the signal agent
 
 ## Flow
 
-    market -> RiskAgent / RebalanceAgent (propose) -> compliance gate -> account -> audit
+    market -> Coordinator: RiskAgent, MarketSignalAgent, RebalanceAgent (propose)
+           -> compliance gate -> account -> audit
 
 ## Guarantees and limits
 
