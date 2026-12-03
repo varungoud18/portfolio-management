@@ -1,0 +1,11 @@
+name: docker
+on: [push]
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: One-command run, limited to 3 minutes
+        timeout-minutes: 3
+        run: docker build -t apms . && docker run --rm apms
