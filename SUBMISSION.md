@@ -3,7 +3,7 @@
 **Candidate Name:** Varun Goud Karupothula
 **Institution & Roll Identifier:** Vellore Institute of Technology, Andhra Pradesh | 23BCE7216
 **GitHub Repository Link:** https://github.com/varungoud18/portfolio-management
-**Target Commit Hash:** supplied with the submission (a commit cannot contain its own hash)
+**Target Commit Hash:** supplied with the submission (self-referential)
 
 ## 1. Problem Definition
 Manage 50 accounts with different suitability limits over 504 trading days with no non-compliant or unsuitable trade, despite crashes, downgrades and halts.
@@ -67,7 +67,7 @@ Environment: Intel x86-64 (family 6, model 140), Windows 11, Python 3.11.5. Assu
 
 In both modes: 0 trade-created breaches, 0 rejected orders, and 79 account-days ending in breach, all while holding a halted instrument.
 
-**Reading the results:** the signal cuts drawdown, barely changes Sharpe and triples fees. Sharpe is negative because the simulated crashes cost about as much as the equity drift earns, so risk is not rewarded in this market. Not evidence of real performance.
+**Reading the results:** the signal cuts drawdown, barely changes Sharpe and triples fees. Sharpe is negative because the simulated crashes cost about as much as the equity drift earns, so risk is not rewarded in this synthetic market.
 
 ## 7. Trade-offs and Scalability
 - All-or-nothing checks are simple but never resize a rejected order.
@@ -75,7 +75,7 @@ In both modes: 0 trade-created breaches, 0 rejected orders, and 79 account-days 
 - "Halt-explained" is coarse: any held halted instrument counts.
 - Not modelled: liquidity, market impact, taxes, coupons, settlement.
 
-**At 10x scale** (500 clients) a run takes about 6 s; the single Python loop is the bottleneck. Accounts are independent, so shard them across processes, merge trade logs in client order to stay deterministic, and cache position values.
+**At 10x scale** (500 clients) a run takes 6 s; the Python loop is the bottleneck. Accounts are independent, so shard them across processes, merge trade logs in client order to stay deterministic, and cache position values.
 
 ## 8. AI Assistance Audit Log
 **Tool:** Claude Code (Claude Sonnet 5.5): analysis, code, tests, draft.
