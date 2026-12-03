@@ -63,13 +63,13 @@ class RebalanceAgent:
         self.band = band_bps
         self.cost = cost_bps
 
-    def target_values(self, account, day):
+    def target_values(self, account, day, class_targets):
         """Split each class target equally over eligible names, respecting caps."""
         m = account.mandate
         nav = account.nav(day.prices)
         targets = {}
         issuer_room = {}
-        for asset_class, weight in sorted(account.targets.items()):
+        for asset_class, weight in sorted(class_targets.items()):
             if asset_class == "equity":
                 weight = min(weight, m.max_equity_bps - self.buffer)
             names = [
@@ -94,9 +94,9 @@ class RebalanceAgent:
                 targets[s] = value
         return targets
 
-    def propose(self, account, day):
+    def propose(self, account, day, class_targets=None):
         nav = account.nav(day.prices)
-        targets = self.target_values(account, day)
+        targets = self.target_values(account, day, class_targets or account.targets)
         orders = []
         for s in sorted(set(targets) | set(account.holdings)):
             if s in day.halted:

@@ -9,6 +9,7 @@ def main():
     parser = argparse.ArgumentParser(prog="apms")
     for name in ("seed", "clients", "days", "cost_bps"):
         parser.add_argument(f"--{name.replace('_', '-')}", type=int, default=getattr(Config, name))
+    parser.add_argument("--no-signal", dest="use_signal", action="store_false")
     args = parser.parse_args()
     start = time.perf_counter()
     result = summary(run(Config(**vars(args))))

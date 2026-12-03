@@ -5,6 +5,7 @@ import pytest
 from apms import compliance
 from apms.domain import Account, Mandate, Order, fee
 from apms.market import generate
+from apms.signal import WINDOW, MarketSignalAgent
 from apms.simulation import Config, make_clients, run
 
 MANDATE = Mandate(max_risk=3, max_equity_bps=5000, max_issuer_bps=2000, min_cash_bps=0)
@@ -75,11 +76,21 @@ def test_stressed_market_has_no_active_breaches():
     assert run(Config(seed=5), market).active_breaches == 0
 
 
-@pytest.mark.parametrize("seed", [0, 42, 99])
-def test_rebalancer_never_proposes_unaffordable_buys(seed):
-    # Regression: buys were once sized from target gaps without looking at cash.
+@pytest.mark.parametrize("seed", range(100))
+def test_agents_never_propose_orders_the_gate_rejects(seed):
+    # Regression: unaffordable buys, and buys while stuck in a halted breach.
     assert run(Config(seed=seed)).rejected == 0
 
 
 def test_same_seed_gives_identical_trade_log():
     assert run(Config(days=100)).digest == run(Config(days=100)).digest
+
+
+def test_signal_only_ever_lowers_equity():
+    targets = {"gsec": 3500, "corp": 2500, "equity": 3501}
+    agent = MarketSignalAgent()
+    assert agent.adjust(targets) == targets  # not enough history yet
+    agent.returns.extend([-0.01] * WINDOW)
+    cut = agent.adjust(targets)
+    assert cut["equity"] < targets["equity"]
+    assert sum(cut.values()) == sum(targets.values())
